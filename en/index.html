@@ -200,6 +200,61 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
 .sensibot-vsl-player.is-playing .sensibot-reels-overlay { opacity: 0; pointer-events: none; }
 .sensibot-vsl-player.is-playing .sensibot-reels-mute { opacity: 1; pointer-events: auto; }
 .sensibot-vsl-player:hover .sensibot-reels-play { transform: scale(1.07); }
+
+#elementor-popup-modal-5833 {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 999999 !important;
+  background: rgba(0, 0, 0, 0.85) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  overflow-y: auto !important;
+}
+#elementor-popup-modal-5833 .dialog-widget-content {
+  position: relative !important;
+  max-width: 100% !important;
+  width: auto !important;
+  margin: auto !important;
+  background: #111 !important;
+  border-radius: 24px !important;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.85), 0 0 0 1px rgba(238,1,1,0.35) !important;
+}
+#elementor-popup-modal-5833 .dialog-message {
+  width: 540px !important;
+  max-width: calc(100vw - 32px) !important;
+  height: auto !important;
+}
+#elementor-popup-modal-5833 .dialog-close-button {
+  position: absolute !important;
+  top: 12px !important;
+  right: 12px !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  background: rgba(255,255,255,0.1) !important;
+  color: #fff !important;
+  font-size: 24px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-decoration: none !important;
+  z-index: 1000000 !important;
+  cursor: pointer !important;
+}
+.e-n-accordion-item > summary {
+  cursor: pointer !important;
+}
+.e-n-accordion-item:not([open]) > [role="region"] {
+  display: none !important;
+}
+.e-n-accordion-item[open] > [role="region"] {
+  display: flex !important;
+  flex-direction: column !important;
+}
 </style>
 </head>
 <body class="page-template page-template-elementor_canvas page page-id-5779 wp-custom-logo wp-embed-responsive elementor-default elementor-template-canvas elementor-kit-6 elementor-page elementor-page-5779">
@@ -1387,90 +1442,109 @@ images=mutation.addedNodes[i].getElementsByTagName('img');is_image=mutation.adde
 if(is_iframe){iframe_count+=1}}});if(image_count>0||iframe_count>0||rocketlazy_count>0){lazyLoadInstance.update()}});var b=document.getElementsByTagName("body")[0];var config={childList:!0,subtree:!0};observer.observe(b,config)}},!1)</script><script data-no-minify="1" async="" src="../js/lazyload.min.js"></script><script>function lazyLoadThumb(e,alt,l){var t='<img data-lazy-src="https://i.ytimg.com/vi/ID/hqdefault.jpg" alt="" width="480" height="360"><noscript><img src="https://i.ytimg.com/vi/ID/hqdefault.jpg" alt="" width="480" height="360"></noscript>',a='<button class="play" aria-label="Play YouTube video"></button>';if(l){t=t.replace('data-lazy-','');t=t.replace('loading="lazy"','');t=t.replace(/<noscript>.*?<\/noscript>/g,'');}t=t.replace('alt=""','alt="'+alt+'"');return t.replace("ID",e)+a}function lazyLoadYoutubeIframe(){var e=document.createElement("iframe"),t="ID?autoplay=1";t+=0===this.parentNode.dataset.query.length?"":"&"+this.parentNode.dataset.query;e.setAttribute("src",t.replace("ID",this.parentNode.dataset.src)),e.setAttribute("frameborder","0"),e.setAttribute("allowfullscreen","1"),e.setAttribute("allow","accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"),this.parentNode.parentNode.replaceChild(e,this.parentNode)}document.addEventListener("DOMContentLoaded",function(){var exclusions=[];var e,t,p,u,l,a=document.getElementsByClassName("rll-youtube-player");for(t=0;t<a.length;t++)(e=document.createElement("div")),(u='https://i.ytimg.com/vi/ID/hqdefault.jpg'),(u=u.replace('ID',a[t].dataset.id)),(l=exclusions.some(exclusion=>u.includes(exclusion))),e.setAttribute("data-id",a[t].dataset.id),e.setAttribute("data-query",a[t].dataset.query),e.setAttribute("data-src",a[t].dataset.src),(e.innerHTML=lazyLoadThumb(a[t].dataset.id,a[t].dataset.alt,l)),a[t].appendChild(e),(p=e.querySelector(".play")),(p.onclick=lazyLoadYoutubeIframe)});</script>	
 
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  document.querySelectorAll(".e-n-accordion").forEach(function (acc) {
-    acc.querySelectorAll(".e-n-accordion-item > summary").forEach(function (summary) {
-      summary.addEventListener("click", function (e) {
+
+<script id="sensibot-popup-handler">
+(function () {
+  function initFaqAndPopup() {
+    // 1. FAQ Accordion (capture + delegation so Elementor cannot block it)
+    if (!window.__sensibotFaqBound) {
+      window.__sensibotFaqBound = true;
+      document.addEventListener("click", function (e) {
+        var summary = e.target.closest(".e-n-accordion-item > summary");
+        if (!summary) return;
         e.preventDefault();
+        e.stopImmediatePropagation();
         var item = summary.parentElement;
+        var acc = item.closest(".e-n-accordion");
         var isOpen = item.hasAttribute("open");
-        acc.querySelectorAll(".e-n-accordion-item").forEach(function (other) {
-          other.removeAttribute("open");
-          var s = other.querySelector(":scope > summary");
-          if (s) s.setAttribute("aria-expanded", "false");
-        });
+        if (acc) {
+          acc.querySelectorAll(".e-n-accordion-item").forEach(function (other) {
+            other.removeAttribute("open");
+            var s = other.querySelector(":scope > summary");
+            if (s) s.setAttribute("aria-expanded", "false");
+          });
+        }
         if (!isOpen) {
           item.setAttribute("open", "");
           summary.setAttribute("aria-expanded", "true");
         }
+      }, true);
+    }
+
+    // 2. Buy Popup Modal (#5833 — ANDROID / IOS -> Hotmart)
+    if (window.__sensibotPopupBound) return;
+    var popupEl = document.querySelector('[data-elementor-type="popup"][data-elementor-id="5833"]');
+    if (!popupEl) return;
+    window.__sensibotPopupBound = true;
+
+    var modal = document.getElementById("elementor-popup-modal-5833");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "elementor-popup-modal-5833";
+      modal.className = "dialog-widget dialog-lightbox-widget dialog-type-buttons dialog-type-lightbox elementor-popup-modal";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.style.display = "none";
+
+      var content = document.createElement("div");
+      content.className = "dialog-widget-content dialog-lightbox-widget-content";
+
+      var closeBtn = document.createElement("a");
+      closeBtn.href = "#";
+      closeBtn.className = "dialog-close-button dialog-lightbox-close-button";
+      closeBtn.setAttribute("role", "button");
+      closeBtn.setAttribute("aria-label", "Close");
+      closeBtn.innerHTML = "&times;";
+
+      var msg = document.createElement("div");
+      msg.className = "dialog-message dialog-lightbox-message";
+
+      popupEl.style.display = "block";
+      msg.appendChild(popupEl);
+      content.appendChild(closeBtn);
+      content.appendChild(msg);
+      modal.appendChild(content);
+      document.body.appendChild(modal);
+
+      closeBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        closePopup();
       });
-    });
-  });
-});
-</script>
-<script id="sensibot-popup-handler">
-document.addEventListener("DOMContentLoaded", function () {
-  var popupEl = document.querySelector('[data-elementor-type="popup"][data-elementor-id="5833"]');
-  if (!popupEl) return;
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closePopup();
+      });
+    }
 
-  var modal = document.createElement("div");
-  modal.id = "elementor-popup-modal-5833";
-  modal.className = "dialog-widget dialog-lightbox-widget dialog-type-buttons dialog-type-lightbox elementor-popup-modal";
-  modal.style.display = "none";
-  modal.setAttribute("role", "dialog");
-  modal.setAttribute("aria-modal", "true");
+    function openPopup() {
+      modal.style.setProperty("display", "flex", "important");
+      document.documentElement.classList.add("dialog-prevent-scroll");
+      document.body.style.overflow = "hidden";
+    }
+    function closePopup() {
+      modal.style.setProperty("display", "none", "important");
+      document.documentElement.classList.remove("dialog-prevent-scroll");
+      document.body.style.overflow = "";
+    }
 
-  var content = document.createElement("div");
-  content.className = "dialog-widget-content dialog-lightbox-widget-content";
-  content.style.position = "relative";
-
-  var closeBtn = document.createElement("a");
-  closeBtn.href = "#";
-  closeBtn.className = "dialog-close-button dialog-lightbox-close-button";
-  closeBtn.setAttribute("role", "button");
-  closeBtn.setAttribute("aria-label", "Close");
-  closeBtn.style.cssText = "display:flex;align-items:center;justify-content:center;width:30px;height:30px;color:#fff;font-size:24px;text-decoration:none;top:14px;right:14px;z-index:10000;";
-  closeBtn.innerHTML = "&times;";
-
-  var msg = document.createElement("div");
-  msg.className = "dialog-message dialog-lightbox-message";
-
-  popupEl.style.display = "block";
-  msg.appendChild(popupEl);
-  content.appendChild(closeBtn);
-  content.appendChild(msg);
-  modal.appendChild(content);
-  document.body.appendChild(modal);
-
-  function openPopup() {
-    modal.style.display = "flex";
-    document.documentElement.classList.add("dialog-prevent-scroll");
-  }
-  function closePopup() {
-    modal.style.display = "none";
-    document.documentElement.classList.remove("dialog-prevent-scroll");
-  }
-
-  document.querySelectorAll('a[href*="popup%3Aopen"], a[href*="action=popup:open"]').forEach(function (btn) {
-    btn.addEventListener("click", function (e) {
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest('a[href*="popup%3Aopen"], a[href*="action=popup:open"]');
+      if (!btn) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       openPopup();
     }, true);
-  });
 
-  closeBtn.addEventListener("click", function (e) {
-    e.preventDefault();
-    closePopup();
-  });
-  modal.addEventListener("click", function (e) {
-    if (e.target === modal) closePopup();
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && modal.style.display !== "none") closePopup();
-  });
-});
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && modal.style.display !== "none") closePopup();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFaqAndPopup);
+  } else {
+    initFaqAndPopup();
+  }
+})();
 </script>
 <script id="sensibot-carousel-handler">
 (function () {
