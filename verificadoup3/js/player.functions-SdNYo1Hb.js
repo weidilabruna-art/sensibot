@@ -1,0 +1,1 @@
+import{t as e}from"./createServerFn-OcFb7x5u.js";import{c as t}from"./index-Acylugcf.js";var n=e({method:`POST`}).handler(t(`ecc11b4d46efdea1e112ee6a68b405de2b7c0b101a4a5318be980d2652ec8932`));export{n as t};

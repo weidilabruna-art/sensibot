@@ -1,0 +1,1 @@
+var e={basic:`https://go.perfectpay.com.br/PPU38CQI5KS`,premium:`https://go.perfectpay.com.br/PPU38CQI5KR`,platinum:`https://checkout.perfectpay.com.br/pay/PPU38CQI62Q`,backredirect:`https://go.perfectpay.com.br/PPU38CQI5KU`},t=`https://go.perfectpay.com.br/PPU38CQI5KO`,n=`https://go.perfectpay.com.br/PPU38CQI1G6`;export{n,t as r,e as t};

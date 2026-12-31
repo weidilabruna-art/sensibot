@@ -1,0 +1,1 @@
+var e=`/assets/freefire-icon-DAvedHMh.png`;export{e as t};
