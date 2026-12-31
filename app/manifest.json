@@ -1,0 +1,22 @@
+{
+  "name": "SensiBOT",
+  "short_name": "SensiBOT",
+  "description": "Panel oficial de sensibilidad y optimización SensiBOT",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050505",
+  "theme_color": "#EE0101",
+  "icons": [
+    {
+      "src": "../images/sensibot-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../images/sensibot-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
