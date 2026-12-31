@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../images/favicon.png" type="image/png">
+  <link rel="preload" as="image" href="../images/misticoff-avatar-2LX5Si2S.jpg">
+  <link rel="stylesheet" href="../css/styles-htL9tu27.css">
+  <title>Chat — @misticoff_oficial</title>
+  <style>
+    .hidden-el { display: none !important; }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .message-in { animation: msgIn 0.25s ease; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin-icon { animation: spin 1s linear infinite; }
+    .media-placeholder {
+      background: rgba(255,255,255,0.04);
+      border: 1px dashed rgba(238,1,1,0.45);
+      border-radius: 0.65rem;
+      padding: 0.85rem 1rem;
+      font-size: 0.82rem;
+      color: #bdbdbd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .skip-media-btn {
+      border: 0;
+      border-radius: 0.5rem;
+      background: #ee0101;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.45rem 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="funnel-grid relative flex h-screen flex-col bg-background text-foreground">
+    <div class="pointer-events-none fixed inset-0 bg-funnel-glow"></div>
+    <div class="corner-stripe corner-stripe-top"></div>
+    <div class="corner-stripe corner-stripe-bottom"></div>
+
+    <header class="relative z-10 p-4">
+      <div class="mx-auto flex h-20 max-w-4xl items-center gap-4 rounded-2xl border border-border bg-header/95 px-4 shadow-panel">
+        <img src="../images/misticoff-avatar-2LX5Si2S.jpg" alt="@misticoff_oficial" class="size-12 rounded-full border-2 border-brand object-cover">
+        <div>
+          <h1 class="font-bold">@misticoff_oficial</h1>
+          <p class="flex items-center gap-2 text-sm text-muted-foreground">
+            <span class="size-2 rounded-full bg-success shadow-success"></span>Online
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <main class="relative z-10 flex-1 overflow-y-auto p-4">
+      <div id="chatList" class="mx-auto max-w-4xl space-y-5"></div>
+
+      <div id="typingRow" class="mx-auto mt-4 hidden-el max-w-4xl">
+        <div class="flex items-center gap-2">
+          <img src="../images/misticoff-avatar-2LX5Si2S.jpg" alt="" class="size-8 shrink-0 rounded-full object-cover">
+          <div class="flex items-center gap-2 rounded-xl bg-secondary px-4 py-3 text-sm text-muted-foreground">
+            <svg class="spin-icon size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            Digitando...
+          </div>
+        </div>
+      </div>
+
+      <div id="chatEnd" class="h-4"></div>
+    </main>
+
+    <footer class="relative z-10 border-t border-border bg-header/95 p-4 backdrop-blur-xl">
+      <p id="footerStatus" class="text-center text-xs text-muted-foreground">Ativação segura em andamento</p>
+
+      <div id="footerDecision" class="mx-auto hidden-el max-w-4xl flex-col gap-2 sm:flex sm:flex-row">
+        <button id="btnYes" type="button" class="inline-flex min-h-14 flex-1 cursor-pointer items-center justify-center rounded-xl bg-brand px-6 font-display font-black uppercase text-brand-foreground shadow-neon">
+          Sim, quero ativar meu Verificado
+        </button>
+        <button id="btnNo" type="button" class="inline-flex min-h-14 flex-1 cursor-pointer items-center justify-center rounded-xl border border-border bg-secondary px-6 font-display font-bold uppercase text-secondary-foreground">
+          Não, obrigado
+        </button>
+      </div>
+
+      <div id="footerVerify" class="mx-auto hidden-el max-w-4xl justify-center sm:flex">
+        <a id="verifyLink" href="../verify/" class="inline-flex min-h-14 w-full items-center justify-center rounded-xl bg-brand px-8 font-display font-black italic uppercase text-brand-foreground shadow-neon sm:w-auto">
+          Ativar o Verificado &rarr;
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var QUESTIONS = [
+        { id: "playTime", label: "Há quanto tempo você joga na sua conta?" },
+        { id: "accountLevel", label: "Qual o nível atual da sua conta?" },
+        { id: "hasMadePurchases", label: "Você já fez alguma compra de diamantes ou outros itens na conta?" },
+        { id: "knownVerified", label: "Você já viu algum jogador com o selo de verificado no jogo?" },
+        { id: "mainGoal", label: "O que mais te interessa no verificado?" },
+        { id: "contactChannel", label: "Você tem WhatsApp ativo para receber o acompanhamento da ativação?" }
+      ];
+
+      var answers = {};
+      try {
+        answers = JSON.parse(sessionStorage.getItem("ravena_answers") || "{}") || {};
+      } catch (e) {}
+
+      var verifyLink = document.getElementById("verifyLink");
+      verifyLink.href = "../verify/" + window.location.search;
+
+      var chatList = document.getElementById("chatList");
+      var typingRow = document.getElementById("typingRow");
+      var chatEnd = document.getElementById("chatEnd");
+      var footerStatus = document.getElementById("footerStatus");
+      var footerDecision = document.getElementById("footerDecision");
+      var footerVerify = document.getElementById("footerVerify");
+
+      function scrollDown() {
+        chatEnd.scrollIntoView({ behavior: "smooth" });
+      }
+
+      function showTyping(on) {
+        typingRow.classList.toggle("hidden-el", !on);
+        if (on) scrollDown();
+      }
+
+      function addText(sender, text) {
+        showTyping(false);
+        var wrap = document.createElement("div");
+        wrap.className = "message-in flex items-end gap-2 " + (sender === "user" ? "justify-end" : "justify-start");
+        if (sender === "team") {
+          var img = document.createElement("img");
+          img.src = "../images/misticoff-avatar-2LX5Si2S.jpg";
+          img.alt = "";
+          img.className = "size-8 shrink-0 rounded-full object-cover";
+          wrap.appendChild(img);
+        }
+        var bubble = document.createElement("div");
+        bubble.className =
+          "max-w-[85%] whitespace-pre-wrap rounded-xl border p-4 text-sm leading-6 md:max-w-lg " +
+          (sender === "user"
+            ? "border-brand bg-brand text-brand-foreground shadow-neon"
+            : "border-border bg-panel text-secondary-foreground shadow-panel");
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
+        chatList.appendChild(wrap);
+        scrollDown();
+      }
+
+      function addMediaCard(kind, label, src, onDone) {
+        showTyping(false);
+        var wrap = document.createElement("div");
+        wrap.className = "message-in flex items-end gap-2 justify-start";
+        var img = document.createElement("img");
+        img.src = "../images/misticoff-avatar-2LX5Si2S.jpg";
+        img.alt = "";
+        img.className = "size-8 shrink-0 rounded-full object-cover";
+        wrap.appendChild(img);
+
+        var card = document.createElement("div");
+        card.className = "w-[min(85%,34rem)] overflow-hidden rounded-xl border border-border bg-panel p-4 text-sm shadow-panel";
+        if (label) {
+          var title = document.createElement("p");
+          title.className = "mb-2 text-xs font-black uppercase text-brand";
+          title.textContent = label;
+          card.appendChild(title);
+        }
+
+        var box = document.createElement("div");
+        box.className = "media-placeholder";
+        var info = document.createElement("span");
+        info.textContent = (kind === "audio" ? "🔊 Áudio: " : "🎬 Vídeo: ") + src;
+        box.appendChild(info);
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "skip-media-btn";
+        btn.textContent = "Continuar →";
+        btn.addEventListener("click", function () {
+          btn.disabled = true;
+          btn.style.opacity = "0.5";
+          onDone();
+        });
+        box.appendChild(btn);
+        card.appendChild(box);
+        wrap.appendChild(card);
+        chatList.appendChild(wrap);
+        scrollDown();
+
+        // Check if real media file exists in ../media/ and auto-replace placeholder
+        fetch("../media/" + src, { method: "HEAD" }).then(function (res) {
+          if (!res.ok) return;
+          box.innerHTML = "";
+          box.className = "";
+          var media = document.createElement(kind === "audio" ? "audio" : "video");
+          media.controls = true;
+          media.playsInline = true;
+          media.src = "../media/" + src;
+          media.className = kind === "audio" ? "h-12 w-full" : "w-full rounded-lg bg-background";
+          media.addEventListener("ended", onDone, { once: true });
+          box.appendChild(media);
+          var cont = document.createElement("button");
+          cont.type = "button";
+          cont.className = "skip-media-btn mt-2";
+          cont.textContent = "Continuar →";
+          cont.addEventListener("click", onDone, { once: true });
+          card.appendChild(cont);
+        }).catch(function () {});
+      }
+
+      // Initial messages
+      var summary =
+        "Olá, equipe @misticoff_oficial.\n\n" +
+        QUESTIONS.map(function (q) {
+          return q.label + "\n" + (answers[q.id] || "Não informado");
+        }).join("\n\n");
+
+      addText("user", summary);
+      setTimeout(function () { showTyping(true); }, 900);
+      setTimeout(function () {
+        addText("team", "Pronto para ter o Verificado? 🔴 Analisamos as suas respostas e a sua conta está apta a receber o Verificado Oficial.");
+      }, 1900);
+      setTimeout(function () { showTyping(true); }, 2900);
+      setTimeout(function () {
+        addMediaCard("audio", "Está preparado?", "chat-audio-1.mp3", function () {
+          footerStatus.classList.add("hidden-el");
+          footerDecision.classList.remove("hidden-el");
+          footerDecision.style.display = "flex";
+        });
+      }, 3700);
+
+      document.getElementById("btnNo").addEventListener("click", function () {
+        footerDecision.classList.add("hidden-el");
+        footerDecision.style.display = "none";
+        footerStatus.classList.remove("hidden-el");
+        addText("user", "Não, obrigado");
+        setTimeout(function () {
+          addText("team", "Tudo bem. A vaga do seu Verificado ficará reservada caso decida continuar depois.");
+        }, 700);
+      });
+
+      document.getElementById("btnYes").addEventListener("click", function () {
+        footerDecision.classList.add("hidden-el");
+        footerDecision.style.display = "none";
+        footerStatus.classList.remove("hidden-el");
+        addText("user", "Sim, quero ativar meu Verificado");
+
+        var seq = [
+          { kind: "text", content: "Com o Verificado você ganha todos os benefícios de um Influenciador: Verificado no perfil, skins de lançamentos pelo correio, diamantes e muito mais." },
+          { kind: "text", content: "Fechou! Vou te mandar como funciona o Verificado na sua conta 👇" },
+          { kind: "video", label: "Veja até o final para ativar seu Verificado", src: "verificado-vsl.mp4" },
+          { kind: "audio", label: "Mensagem importante", src: "chat-audio-2.mp3" },
+          { kind: "text", content: "Veja alguns dos clientes que temos ao longo dos anos 👇" },
+          { kind: "video", label: "Prova social 1", src: "prova-social-1.mp4" },
+          { kind: "video", label: "Prova social 2", src: "prova-social-2c.mp4" },
+          { kind: "video", label: "Prova social 3", src: "prova-social-3b.mp4" },
+          { kind: "text", content: "🚨 ATENÇÃO: este é o único site oficial! Nunca compre por outro lugar! ⚠️" },
+          { kind: "audio", label: "Última mensagem", src: "chat-audio-3.mp3" },
+          { kind: "text", content: "Agora confirme o ID da conta que receberá o Verificado 👇" }
+        ];
+
+        function next(i) {
+          var item = seq[i];
+          if (!item) {
+            footerStatus.classList.add("hidden-el");
+            footerVerify.classList.remove("hidden-el");
+            footerVerify.style.display = "flex";
+            return;
+          }
+          setTimeout(function () { showTyping(true); }, 600);
+          setTimeout(function () {
+            if (item.kind === "text") {
+              addText("team", item.content);
+              next(i + 1);
+            } else {
+              addMediaCard(item.kind, item.label, item.src, function () { next(i + 1); });
+            }
+          }, 1400);
+        }
+        next(0);
+      });
+    })();
+  </script>
+</body>
+</html>

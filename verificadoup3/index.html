@@ -301,7 +301,10 @@
                 idx++;
                 renderQuestion();
               } else {
-                showAnalysis();
+                try {
+                  sessionStorage.setItem("ravena_answers", JSON.stringify(answers));
+                } catch (e) {}
+                window.location.href = "chat/" + window.location.search;
               }
             }, 260);
           });
