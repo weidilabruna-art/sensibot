@@ -193,6 +193,13 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
     font-size: 16px !important;
   }
 }
+
+.sensibot-vsl-player { position: relative; width: 100%; height: 0; padding-top: 56.25%; background: #000; border-radius: 12px; overflow: hidden; cursor: pointer; box-shadow: 0 12px 32px rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.12); user-select: none; -webkit-user-select: none; }
+.sensibot-vsl-player video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
+.sensibot-vsl-player .sensibot-reels-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(0,0,0,0.28); transition: opacity 0.25s ease; z-index: 2; }
+.sensibot-vsl-player.is-playing .sensibot-reels-overlay { opacity: 0; pointer-events: none; }
+.sensibot-vsl-player.is-playing .sensibot-reels-mute { opacity: 1; pointer-events: auto; }
+.sensibot-vsl-player:hover .sensibot-reels-play { transform: scale(1.07); }
 </style>
 </head>
 <body class="page-template page-template-elementor_canvas page page-id-5779 wp-custom-logo wp-embed-responsive elementor-default elementor-template-canvas elementor-kit-6 elementor-page elementor-page-5779">
@@ -240,7 +247,18 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
 				</div>
 				<div class="elementor-element elementor-element-652e983 elementor-widget__width-initial elementor-widget elementor-widget-html" data-id="652e983" data-element_type="widget" data-widget_type="html.default">
 				<div class="elementor-widget-container">
-			<script type="text/javascript"> var s=document.createElement("script"); s.src="https://scripts.converteai.net/lib/js/smartplayer-wc/v4/sdk.js", s.async=!0,document.head.appendChild(s); </script> <div id="ifr_698c1329ceb26906d0ff2237_wrapper" style="margin: 0 auto; width: 100%; "> <div style="position: relative; padding: 56.25% 0 0 0;" id="ifr_698c1329ceb26906d0ff2237_aspect"> <iframe loading="lazy" frameborder="0" allowfullscreen="" src="embed.html" id="ifr_698c1329ceb26906d0ff2237" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" referrerpolicy="origin" onload=" this.onload=null, this.src='https://scripts.converteai.net/ce5d25db-c20c-4a93-90df-d8d686b65fcd/players/698c1329ceb26906d0ff2237/v4/embed.html' +(location.search||'?') +'&amp;vl=' +encodeURIComponent(location.href)" data-rocket-lazyload="fitvidscompatible" data-lazy-src=""></iframe><noscript><iframe frameborder="0" allowfullscreen src="about:blank" id="ifr_698c1329ceb26906d0ff2237" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" referrerpolicy="origin" onload=" this.onload=null, this.src='https://scripts.converteai.net/ce5d25db-c20c-4a93-90df-d8d686b65fcd/players/698c1329ceb26906d0ff2237/v4/embed.html' +(location.search||'?') +'&vl=' +encodeURIComponent(location.href)"></iframe></noscript> </div> </div>		</div>
+			<div class="sensibot-vsl-player">
+				<video playsinline preload="metadata">
+					<source src="../media/ff.mp4#t=0.001" type="video/mp4">
+				</video>
+				<button type="button" class="sensibot-reels-mute" aria-label="Mute/Unmute"></button>
+				<div class="sensibot-reels-overlay">
+					<div class="sensibot-reels-play"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg></div>
+					<span class="sensibot-reels-badge">Tap to watch</span>
+				</div>
+				<div class="sensibot-reels-progress"><div class="sensibot-reels-bar"></div></div>
+			</div>
+				</div>
 				</div>
 				<div class="elementor-element elementor-element-dc8e8d0 elementor-align-center elementor-widget elementor-widget-button" data-id="dc8e8d0" data-element_type="widget" data-widget_type="button.default">
 				<div class="elementor-widget-container">
@@ -456,7 +474,18 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
 				</div>
 				<div class="elementor-element elementor-element-cc442e1 elementor-widget__width-initial elementor-widget elementor-widget-html" data-id="cc442e1" data-element_type="widget" data-widget_type="html.default">
 				<div class="elementor-widget-container">
-			<script type="text/javascript"> var s=document.createElement("script"); s.src="https://scripts.converteai.net/lib/js/smartplayer-wc/v4/sdk.js", s.async=!0,document.head.appendChild(s); </script> <div id="ifr_698c1329ceb26906d0ff2237_wrapper" style="margin: 0 auto; width: 100%; "> <div style="position: relative; padding: 56.25% 0 0 0;" id="ifr_698c1329ceb26906d0ff2237_aspect"> <iframe loading="lazy" frameborder="0" allowfullscreen="" src="embed.html" id="ifr_698c1329ceb26906d0ff2237" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" referrerpolicy="origin" onload=" this.onload=null, this.src='https://scripts.converteai.net/ce5d25db-c20c-4a93-90df-d8d686b65fcd/players/698c1329ceb26906d0ff2237/v4/embed.html' +(location.search||'?') +'&amp;vl=' +encodeURIComponent(location.href)" data-rocket-lazyload="fitvidscompatible" data-lazy-src=""></iframe><noscript><iframe frameborder="0" allowfullscreen src="about:blank" id="ifr_698c1329ceb26906d0ff2237" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" referrerpolicy="origin" onload=" this.onload=null, this.src='https://scripts.converteai.net/ce5d25db-c20c-4a93-90df-d8d686b65fcd/players/698c1329ceb26906d0ff2237/v4/embed.html' +(location.search||'?') +'&vl=' +encodeURIComponent(location.href)"></iframe></noscript> </div> </div>		</div>
+			<div class="sensibot-vsl-player">
+				<video playsinline preload="metadata">
+					<source src="../media/ff.mp4#t=0.001" type="video/mp4">
+				</video>
+				<button type="button" class="sensibot-reels-mute" aria-label="Mute/Unmute"></button>
+				<div class="sensibot-reels-overlay">
+					<div class="sensibot-reels-play"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg></div>
+					<span class="sensibot-reels-badge">Tap to watch</span>
+				</div>
+				<div class="sensibot-reels-progress"><div class="sensibot-reels-bar"></div></div>
+			</div>
+				</div>
 				</div>
 				<div class="elementor-element elementor-element-a981396 elementor-align-center elementor-widget elementor-widget-button" data-id="a981396" data-element_type="widget" data-widget_type="button.default">
 				<div class="elementor-widget-container">
@@ -1656,7 +1685,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll(".sensibot-reels-player").forEach(initReels);
+    document.querySelectorAll(".sensibot-reels-player, .sensibot-vsl-player").forEach(initReels);
   });
 })();
 </script>
