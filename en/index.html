@@ -422,13 +422,13 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
 				<div class="elementor-element elementor-element-652e983 elementor-widget__width-initial elementor-widget elementor-widget-html" data-id="652e983" data-element_type="widget" data-widget_type="html.default">
 				<div class="elementor-widget-container">
 			<div class="sensibot-vsl-player">
-				<video playsinline preload="metadata">
+				<video autoplay muted loop playsinline preload="auto">
 					<source src="../media/vsl%20eus.mp4#t=0.001" type="video/mp4">
 				</video>
 				<button type="button" class="sensibot-reels-mute" aria-label="Mute/Unmute"></button>
 				<div class="sensibot-reels-overlay">
 					<div class="sensibot-reels-play"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg></div>
-					<span class="sensibot-reels-badge">Tap to watch</span>
+					<span class="sensibot-reels-badge">Tap to unmute</span>
 				</div>
 				<div class="sensibot-reels-progress"><div class="sensibot-reels-bar"></div></div>
 			</div>
@@ -598,13 +598,13 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
 				<div class="elementor-widget-container" style="height:auto;">
 					<div class="sensibot-reels-wrap">
 						<div class="sensibot-reels-player">
-							<video playsinline preload="metadata">
+							<video autoplay muted loop playsinline preload="auto">
 								<source src="../media/painel_demo_english.mp4#t=0.001" type="video/mp4">
 							</video>
 							<button type="button" class="sensibot-reels-mute" aria-label="Mute/Unmute"></button>
 							<div class="sensibot-reels-overlay">
 								<div class="sensibot-reels-play"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg></div>
-								<span class="sensibot-reels-badge">Tap to watch</span>
+								<span class="sensibot-reels-badge">Tap to unmute</span>
 							</div>
 							<div class="sensibot-reels-progress"><div class="sensibot-reels-bar"></div></div>
 						</div>
@@ -649,13 +649,13 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
 				<div class="elementor-element elementor-element-cc442e1 elementor-widget__width-initial elementor-widget elementor-widget-html" data-id="cc442e1" data-element_type="widget" data-widget_type="html.default">
 				<div class="elementor-widget-container">
 			<div class="sensibot-vsl-player">
-				<video playsinline preload="metadata">
+				<video autoplay muted loop playsinline preload="auto">
 					<source src="../media/vsl%20eus.mp4#t=0.001" type="video/mp4">
 				</video>
 				<button type="button" class="sensibot-reels-mute" aria-label="Mute/Unmute"></button>
 				<div class="sensibot-reels-overlay">
 					<div class="sensibot-reels-play"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg></div>
-					<span class="sensibot-reels-badge">Tap to watch</span>
+					<span class="sensibot-reels-badge">Tap to unmute</span>
 				</div>
 				<div class="sensibot-reels-progress"><div class="sensibot-reels-bar"></div></div>
 			</div>
@@ -811,13 +811,13 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
 				<div class="elementor-widget-container" style="height:auto;">
 					<div class="sensibot-reels-wrap">
 						<div class="sensibot-reels-player">
-							<video playsinline preload="metadata">
+							<video autoplay muted loop playsinline preload="auto">
 								<source src="../media/painel_demo_english.mp4#t=0.001" type="video/mp4">
 							</video>
 							<button type="button" class="sensibot-reels-mute" aria-label="Mute/Unmute"></button>
 							<div class="sensibot-reels-overlay">
 								<div class="sensibot-reels-play"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg></div>
-								<span class="sensibot-reels-badge">Tap to watch</span>
+								<span class="sensibot-reels-badge">Tap to unmute</span>
 							</div>
 							<div class="sensibot-reels-progress"><div class="sensibot-reels-bar"></div></div>
 						</div>
@@ -1807,6 +1807,10 @@ if(is_iframe){iframe_count+=1}}});if(image_count>0||iframe_count>0||rocketlazy_c
     var muteBtn = player.querySelector(".sensibot-reels-mute");
     if (!video) return;
 
+    var smartPreview = true;
+    video.muted = true;
+    video.loop = true;
+
     function syncMuteIcon() {
       if (!muteBtn) return;
       muteBtn.innerHTML = video.muted
@@ -1814,9 +1818,20 @@ if(is_iframe){iframe_count+=1}}});if(image_count>0||iframe_count>0||rocketlazy_c
         : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
     }
 
+    var autoP = video.play();
+    if (autoP && typeof autoP.catch === "function") {
+      autoP.catch(function () {});
+    }
+
     player.addEventListener("click", function (e) {
       if (muteBtn && muteBtn.contains(e.target)) return;
-      if (video.paused) {
+      if (smartPreview) {
+        smartPreview = false;
+        video.loop = false;
+        video.muted = false;
+        video.currentTime = 0;
+        syncMuteIcon();
+        player.classList.add("is-playing");
         var p = video.play();
         if (p && typeof p.catch === "function") {
           p.catch(function () {
@@ -1825,6 +1840,10 @@ if(is_iframe){iframe_count+=1}}});if(image_count>0||iframe_count>0||rocketlazy_c
             video.play().catch(function () {});
           });
         }
+        return;
+      }
+      if (video.paused) {
+        video.play().catch(function () {});
       } else {
         video.pause();
       }
@@ -1840,16 +1859,18 @@ if(is_iframe){iframe_count+=1}}});if(image_count>0||iframe_count>0||rocketlazy_c
     }
 
     video.addEventListener("play", function () {
-      player.classList.add("is-playing");
+      if (!smartPreview) player.classList.add("is-playing");
     });
     video.addEventListener("pause", function () {
-      player.classList.remove("is-playing");
+      if (!smartPreview) player.classList.remove("is-playing");
     });
     video.addEventListener("ended", function () {
+      if (smartPreview) return;
       player.classList.remove("is-playing");
       if (bar) bar.style.width = "100%";
     });
     video.addEventListener("timeupdate", function () {
+      if (smartPreview) return;
       if (bar && video.duration) {
         bar.style.width = Math.min(100, (video.currentTime / video.duration) * 100) + "%";
       }
