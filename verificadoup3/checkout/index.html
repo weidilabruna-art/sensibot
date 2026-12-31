@@ -72,6 +72,41 @@
         pageHeader.insertAdjacentElement("afterend", bar);
       }
 
+      // 1b. Urgency popup: populate player, start 10:00 timer, and close on "SIM, VOU PAGAR AGORA!"
+      var urgencyModal = document.querySelector('[role="dialog"][aria-labelledby="urgency-popup-title"]');
+      if (urgencyModal) {
+        if (player) {
+          urgencyModal.querySelectorAll("p").forEach(function (p) {
+            if (p.textContent.trim() === "Jogador" && player.nickname) {
+              p.textContent = player.nickname;
+            } else if (p.textContent.indexOf("ID:") === 0 && player.accountId) {
+              p.innerHTML = 'ID: <span style="color:rgba(255,255,255,0.85);font-weight:800">' + player.accountId + '</span>';
+            }
+          });
+        }
+        var urgencyBackdrop = urgencyModal.parentElement;
+        var payNowBtn = urgencyModal.querySelector("button");
+        if (payNowBtn) {
+          payNowBtn.addEventListener("click", function () {
+            if (urgencyBackdrop) urgencyBackdrop.classList.add("hidden-el");
+          });
+        }
+        var timerEl = null;
+        urgencyModal.querySelectorAll("div").forEach(function (d) {
+          if (/^\d{2}:\d{2}$/.test(d.textContent.trim())) timerEl = d;
+        });
+        if (timerEl) {
+          var secs = 600;
+          setInterval(function () {
+            if (secs > 0) secs--;
+            var m = String(Math.floor(secs / 60)).padStart(2, "0");
+            var s = String(secs % 60).padStart(2, "0");
+            timerEl.textContent = m + ":" + s;
+            if (secs <= 60) timerEl.style.color = "#ef4444";
+          }, 1000);
+        }
+      }
+
       // 2. Wire all buttons in <main>
       document.querySelectorAll("main button").forEach(function (btn) {
         var txt = (btn.textContent || "").replace(/\s+/g, " ").trim();
