@@ -255,6 +255,100 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
   display: flex !important;
   flex-direction: column !important;
 }
+
+[data-elementor-type="popup"][data-elementor-id="5833"] { display: none !important; }
+#sensibot-checkout-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 9999999 !important;
+  background: rgba(0, 0, 0, 0.86) !important;
+  backdrop-filter: blur(4px) !important;
+  display: none;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+  box-sizing: border-box !important;
+}
+#sensibot-checkout-modal.is-open {
+  display: flex !important;
+}
+.sb-modal-card {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  background: #111111 !important;
+  border: 1px solid rgba(238, 1, 1, 0.45) !important;
+  border-radius: 22px !important;
+  padding: 40px 26px 32px !important;
+  text-align: center !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85) !important;
+  box-sizing: border-box !important;
+}
+.sb-modal-close {
+  position: absolute !important;
+  top: 14px !important;
+  right: 14px !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  font-size: 22px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+}
+.sb-modal-close:hover {
+  background: #EE0101 !important;
+}
+.sb-modal-title {
+  margin: 0 0 26px !important;
+  color: #ffffff !important;
+  font-family: Inter, sans-serif !important;
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.02em !important;
+  line-height: 1.2 !important;
+}
+.sb-modal-title span {
+  color: #EE0101 !important;
+}
+.sb-modal-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+.sb-modal-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  padding: 18px 20px !important;
+  background: linear-gradient(135deg, #ff1414 0%, #c80000 100%) !important;
+  color: #ffffff !important;
+  font-family: Inter, sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 24px rgba(238, 1, 1, 0.4) !important;
+  transition: transform 0.15s ease, filter 0.15s ease !important;
+  box-sizing: border-box !important;
+}
+.sb-modal-btn:hover {
+  transform: scale(1.02) !important;
+  filter: brightness(1.08) !important;
+  color: #ffffff !important;
+}
 </style>
 </head>
 <body class="page-template page-template-elementor_canvas page page-id-5779 wp-custom-logo wp-embed-responsive elementor-default elementor-template-canvas elementor-kit-6 elementor-page elementor-page-5779">
@@ -1445,8 +1539,9 @@ if(is_iframe){iframe_count+=1}}});if(image_count>0||iframe_count>0||rocketlazy_c
 
 <script id="sensibot-popup-handler">
 (function () {
+  var CHECKOUT_URL = "https://pay.hotmart.com/H109313271W?checkoutMode=10";
+
   function initFaqAndPopup() {
-    // 1. FAQ Accordion (capture + delegation so Elementor cannot block it)
     if (!window.__sensibotFaqBound) {
       window.__sensibotFaqBound = true;
       document.addEventListener("click", function (e) {
@@ -1471,61 +1566,43 @@ if(is_iframe){iframe_count+=1}}});if(image_count>0||iframe_count>0||rocketlazy_c
       }, true);
     }
 
-    // 2. Buy Popup Modal (#5833 — ANDROID / IOS -> Hotmart)
     if (window.__sensibotPopupBound) return;
-    var popupEl = document.querySelector('[data-elementor-type="popup"][data-elementor-id="5833"]');
-    if (!popupEl) return;
     window.__sensibotPopupBound = true;
 
-    var modal = document.getElementById("elementor-popup-modal-5833");
+    var modal = document.getElementById("sensibot-checkout-modal");
     if (!modal) {
       modal = document.createElement("div");
-      modal.id = "elementor-popup-modal-5833";
-      modal.className = "dialog-widget dialog-lightbox-widget dialog-type-buttons dialog-type-lightbox elementor-popup-modal";
+      modal.id = "sensibot-checkout-modal";
       modal.setAttribute("role", "dialog");
       modal.setAttribute("aria-modal", "true");
-      modal.style.display = "none";
-
-      var content = document.createElement("div");
-      content.className = "dialog-widget-content dialog-lightbox-widget-content";
-
-      var closeBtn = document.createElement("a");
-      closeBtn.href = "#";
-      closeBtn.className = "dialog-close-button dialog-lightbox-close-button";
-      closeBtn.setAttribute("role", "button");
-      closeBtn.setAttribute("aria-label", "Close");
-      closeBtn.innerHTML = "&times;";
-
-      var msg = document.createElement("div");
-      msg.className = "dialog-message dialog-lightbox-message";
-
-      popupEl.style.display = "block";
-      msg.appendChild(popupEl);
-      content.appendChild(closeBtn);
-      content.appendChild(msg);
-      modal.appendChild(content);
+      modal.innerHTML =
+        '<div class="sb-modal-card">' +
+        '  <button type="button" class="sb-modal-close" aria-label="Close">&times;</button>' +
+        '  <h2 class="sb-modal-title">CHOOSE YOUR <span>PLATFORM</span></h2>' +
+        '  <div class="sb-modal-actions">' +
+        '    <a class="sb-modal-btn" href="' + CHECKOUT_URL + '">ANDROID &rarr;</a>' +
+        '    <a class="sb-modal-btn" href="' + CHECKOUT_URL + '">IOS &rarr;</a>' +
+        '  </div>' +
+        '</div>';
       document.body.appendChild(modal);
-
-      closeBtn.addEventListener("click", function (e) {
-        e.preventDefault();
-        closePopup();
-      });
-      modal.addEventListener("click", function (e) {
-        if (e.target === modal) closePopup();
-      });
     }
 
     function openPopup() {
-      modal.style.setProperty("display", "flex", "important");
-      document.documentElement.classList.add("dialog-prevent-scroll");
+      modal.classList.add("is-open");
       document.body.style.overflow = "hidden";
     }
     function closePopup() {
-      modal.style.setProperty("display", "none", "important");
-      document.documentElement.classList.remove("dialog-prevent-scroll");
+      modal.classList.remove("is-open");
       document.body.style.overflow = "";
     }
 
+    modal.querySelector(".sb-modal-close").addEventListener("click", closePopup);
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal) closePopup();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && modal.classList.contains("is-open")) closePopup();
+    });
     document.addEventListener("click", function (e) {
       var btn = e.target.closest('a[href*="popup%3Aopen"], a[href*="action=popup:open"]');
       if (!btn) return;
@@ -1533,10 +1610,6 @@ if(is_iframe){iframe_count+=1}}});if(image_count>0||iframe_count>0||rocketlazy_c
       e.stopImmediatePropagation();
       openPopup();
     }, true);
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && modal.style.display !== "none") closePopup();
-    });
   }
 
   if (document.readyState === "loading") {
