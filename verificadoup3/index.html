@@ -4,26 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="images/favicon.png" type="image/png">
-  <link rel="preload" as="image" href="images/misticoff-avatar-2LX5Si2S.jpg">
   <link rel="stylesheet" href="css/styles-htL9tu27.css">
   <title>Questionário do Verificado — @misticoff_oficial</title>
   <meta name="author" content="@misticoff_oficial">
   <meta name="description" content="Responda ao questionário para ativar o verificado na sua conta.">
   <style>
-    .hidden-step { display: none !important; }
     .quiz-option {
       display: flex;
+      width: 100%;
       min-height: 3.5rem;
       cursor: pointer;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.85rem;
       border-radius: 0.75rem;
-      border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(10,10,10,0.55);
-      padding: 1rem;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(10,10,10,0.45);
+      padding: 0.95rem 1rem;
       font-size: 0.95rem;
       font-weight: 500;
       color: #f5f5f5;
+      text-align: left;
       transition: all 0.15s ease;
     }
     .quiz-option:hover { border-color: rgba(238,1,1,0.65); }
@@ -32,63 +32,20 @@
       background: rgba(238,1,1,0.14);
       box-shadow: 0 0 18px rgba(238,1,1,0.28);
     }
-    .quiz-option input { accent-color: #ee0101; width: 1rem; height: 1rem; flex-shrink: 0; }
-    .v-btn {
-      width: 100%;
-      border: 0;
-      border-radius: 0.75rem;
-      padding: 0.95rem 1.25rem;
-      background: linear-gradient(135deg, #ff1a1a 0%, #c80000 100%);
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.95rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(238,1,1,0.35);
-      transition: transform 0.15s ease, filter 0.15s ease;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-    }
-    .v-btn:hover { filter: brightness(1.08); transform: scale(1.01); }
-    .v-input {
-      width: 100%;
-      border-radius: 0.75rem;
-      border: 1px solid rgba(255,255,255,0.16);
-      background: rgba(0,0,0,0.6);
-      color: #fff;
-      padding: 0.9rem 1rem;
-      font-size: 1rem;
-      outline: none;
-    }
-    .v-input:focus { border-color: #ee0101; box-shadow: 0 0 0 3px rgba(238,1,1,0.2); }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 0.7rem;
-      padding: 0.75rem 0.9rem;
-      border-radius: 0.7rem;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      font-size: 0.88rem;
-      color: #ccc;
-    }
-    .check-row.done {
-      border-color: rgba(34,197,94,0.45);
-      background: rgba(34,197,94,0.1);
-      color: #fff;
-    }
-    .check-dot {
-      width: 10px;
-      height: 10px;
+    .quiz-radio {
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
       border-radius: 999px;
-      background: #555;
-      flex-shrink: 0;
+      background: #fff;
+      border: 2px solid #fff;
+      transition: all 0.15s ease;
     }
-    .check-row.done .check-dot { background: #22c55e; box-shadow: 0 0 10px rgba(34,197,94,0.7); }
+    .quiz-option.selected .quiz-radio {
+      background: #ee0101;
+      border-color: #fff;
+      box-shadow: 0 0 8px rgba(238,1,1,0.7);
+    }
   </style>
 </head>
 <body>
@@ -97,110 +54,39 @@
     <div class="corner-stripe corner-stripe-top"></div>
     <div class="corner-stripe corner-stripe-bottom"></div>
 
-    <header class="relative z-20 px-4 pt-5">
-      <div class="mx-auto flex h-20 max-w-4xl items-center justify-between rounded-2xl border border-border bg-header/90 px-4 shadow-panel backdrop-blur-xl">
-        <div class="flex items-center gap-2">
-          <img src="images/misticoff-avatar-2LX5Si2S.jpg" alt="@misticoff_oficial" class="size-11 rounded-full border border-brand/50 object-cover shadow-neon">
-          <span class="font-display text-sm font-black text-foreground sm:text-lg">@misticoff_oficial</span>
-        </div>
-        <div class="flex items-center gap-2 rounded-full border border-brand/40 bg-brand/8 px-3 py-2 text-[9px] font-black text-brand sm:px-4 sm:text-[10px]">
-          <span class="size-2 rounded-full bg-brand shadow-neon"></span>
-          <span><span id="activeUsers" class="hidden sm:inline">113 </span>Usuários ativos</span>
-        </div>
-      </div>
-    </header>
-
-    <main class="relative z-10 mx-auto w-full max-w-4xl px-4 py-12 md:py-16">
+    <main class="relative z-10 mx-auto w-full max-w-4xl px-4 py-8 md:py-12">
       <audio id="clickAudio" src="media/answer-click-CcEIhBW_.mp3" preload="auto" class="hidden"></audio>
-      <audio id="timerAudio" src="media/answer-timer-M259grGu.mp3" preload="auto" class="hidden"></audio>
+      <audio id="timerAudio" src="media/answer-timer-M259grGu.mp3" preload="auto" loop class="hidden"></audio>
 
-      <!-- STEP 1: QUIZ -->
-      <div id="stepQuiz">
-        <section class="mx-auto mb-6 max-w-lg text-center">
-          <div class="mb-5 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3">
-            <div class="flex items-center justify-between gap-3">
-              <span class="flex items-center gap-2 text-sm text-foreground">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-300"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6h4"></path></svg>
-                Tempo para responder
-              </span>
-              <span id="timerText" role="timer" class="font-mono text-lg font-bold tabular-nums text-red-300">00:30</span>
-            </div>
-            <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-background/80">
-              <div id="timerBar" class="h-full rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.6)] transition-[width] duration-300" style="width:100%"></div>
-            </div>
+      <section class="mx-auto mb-6 max-w-lg text-center">
+        <div class="mb-5 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3">
+          <div class="flex items-center justify-between gap-3">
+            <span class="flex items-center gap-2 text-sm text-foreground">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-300"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6h4"></path></svg>
+              Tempo para responder
+            </span>
+            <span id="timerText" role="timer" class="font-mono text-lg font-bold tabular-nums text-red-300">00:30</span>
           </div>
-
-          <h1 class="font-display text-3xl font-black leading-tight sm:text-4xl">
-            ATIVE SEU VERIFICADO <span class="text-brand">AGORA</span>
-          </h1>
-          <p class="mt-2 text-sm text-muted-foreground">Responda rápido e garanta seu selo ainda hoje.</p>
-
-          <div class="mt-5">
-            <p id="stepLabel" class="mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Pergunta 1 de 6</p>
-            <div id="stepDots" class="grid gap-1.5" style="grid-template-columns:repeat(6, 1fr)"></div>
+          <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-background/80">
+            <div id="timerBar" class="h-full rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.6)] transition-[width] duration-300" style="width:100%"></div>
           </div>
-        </section>
+        </div>
 
-        <section class="mx-auto max-w-lg rounded-2xl border border-border bg-panel p-5 shadow-panel sm:p-7">
-          <h2 id="questionTitle" class="mb-5 text-center font-display text-lg font-black leading-snug sm:text-xl"></h2>
-          <div id="optionsWrap" class="space-y-3"></div>
-        </section>
-      </div>
+        <h1 class="font-display text-3xl font-black leading-tight sm:text-4xl">
+          ATIVE SEU VERIFICADO <br><span class="text-brand">AGORA</span>
+        </h1>
+        <p class="mt-2 text-sm text-muted-foreground">Responda rápido e garanta seu selo ainda hoje.</p>
 
-      <!-- STEP 2: ANALYSIS -->
-      <div id="stepAnalysis" class="hidden-step">
-        <section class="mx-auto max-w-lg rounded-2xl border border-border bg-panel p-6 shadow-panel sm:p-8 text-center">
-          <img src="images/misticoff-avatar-2LX5Si2S.jpg" alt="@misticoff_oficial" class="mx-auto mb-4 size-16 rounded-full border border-brand/60 object-cover shadow-neon">
-          <h2 class="font-display text-2xl font-black">ANALISANDO <span class="text-brand">SUA CONTA</span></h2>
-          <p class="mt-2 text-sm text-muted-foreground">Aguarde enquanto verificamos sua elegibilidade para o selo...</p>
+        <div class="mt-5">
+          <p id="stepLabel" class="mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">PERGUNTA 1 DE 6</p>
+          <div id="stepDots" class="grid gap-1.5" style="grid-template-columns:repeat(6, 1fr)"></div>
+        </div>
+      </section>
 
-          <div class="mt-5 h-2 overflow-hidden rounded-full bg-background/80">
-            <div id="analysisBar" class="h-full rounded-full bg-brand transition-[width] duration-300" style="width:0%"></div>
-          </div>
-
-          <div class="mt-5 space-y-2.5 text-left">
-            <div class="check-row" id="chk1"><span class="check-dot"></span><span>Verificando tempo de conta...</span></div>
-            <div class="check-row" id="chk2"><span class="check-dot"></span><span>Validando nível e histórico...</span></div>
-            <div class="check-row" id="chk3"><span class="check-dot"></span><span>Conferindo vagas disponíveis para o selo...</span></div>
-            <div class="check-row" id="chk4"><span class="check-dot"></span><span>Conta pré-aprovada para verificação!</span></div>
-          </div>
-        </section>
-      </div>
-
-      <!-- STEP 3: VERIFY ID -->
-      <div id="stepVerify" class="hidden-step">
-        <section class="mx-auto max-w-lg rounded-2xl border border-border bg-panel p-6 shadow-panel sm:p-8 text-center">
-          <h2 class="font-display text-2xl font-black">CONTA <span class="text-brand">PRÉ-APROVADA!</span></h2>
-          <p class="mt-2 text-sm text-muted-foreground">Digite seu ID do Free Fire para confirmar e liberar o selo na sua conta.</p>
-
-          <form id="verifyForm" class="mt-6 space-y-4">
-            <input id="ffIdInput" class="v-input" type="text" inputmode="numeric" maxlength="15" placeholder="Ex: 1234567890" required>
-            <p id="idError" class="hidden-step text-xs font-semibold text-red-400">ID inválido. Digite apenas números (5 a 15 dígitos).</p>
-            <button type="submit" class="v-btn">Verificar meu ID &rarr;</button>
-          </form>
-        </section>
-      </div>
-
-      <!-- STEP 4: CHECKOUT -->
-      <div id="stepCheckout" class="hidden-step">
-        <section class="mx-auto max-w-lg rounded-2xl border border-brand/50 bg-panel p-6 shadow-panel sm:p-8 text-center">
-          <div class="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-green-500/40 bg-green-500/10 px-4 py-1.5 text-xs font-bold text-green-400">
-            &#10003; ID CONFIRMADO: <span id="confirmedId">—</span>
-          </div>
-          <h2 class="font-display text-2xl font-black sm:text-3xl">SEU SELO ESTÁ <span class="text-brand">PRONTO!</span></h2>
-          <p class="mt-2 text-sm text-muted-foreground">Finalize a ativação abaixo para receber o selo de verificado e os benefícios exclusivos.</p>
-
-          <div class="mt-6 space-y-2.5 text-left">
-            <div class="check-row done"><span class="check-dot"></span><span>Selo de verificado no perfil</span></div>
-            <div class="check-row done"><span class="check-dot"></span><span>Prioridade na liberação de acesso</span></div>
-            <div class="check-row done"><span class="check-dot"></span><span>Acompanhamento de ativação</span></div>
-          </div>
-
-          <a id="checkoutBtn" href="https://pay.hotmart.com/H109313271W?checkoutMode=10" class="v-btn mt-6">
-            Ativar Verificado Agora &rarr;
-          </a>
-        </section>
-      </div>
+      <section class="mx-auto max-w-lg rounded-2xl border border-border bg-panel p-5 shadow-panel sm:p-7">
+        <h2 id="questionTitle" class="mb-5 text-center font-display text-lg font-black leading-snug sm:text-xl"></h2>
+        <div id="optionsWrap" class="space-y-3"></div>
+      </section>
 
       <div class="mx-auto mt-6 max-w-lg">
         <p class="flex items-center justify-center gap-2 text-xs text-muted-foreground">
@@ -223,11 +109,13 @@
       ];
 
       var idx = 0;
+      var locked = false;
       var answers = {};
       var timeLeft = 30;
       var timerId = null;
 
       var clickAudio = document.getElementById("clickAudio");
+      var timerAudio = document.getElementById("timerAudio");
       var timerText = document.getElementById("timerText");
       var timerBar = document.getElementById("timerBar");
       var stepLabel = document.getElementById("stepLabel");
@@ -242,6 +130,17 @@
         } catch (e) {}
       }
 
+      function ensureTimerSound() {
+        try {
+          if (timerAudio.paused) {
+            timerAudio.volume = 0.55;
+            timerAudio.play().catch(function () {});
+          }
+        } catch (e) {}
+      }
+
+      document.addEventListener("pointerdown", ensureTimerSound, { once: true });
+
       function renderDots() {
         stepDots.innerHTML = "";
         for (var i = 0; i < QUESTIONS.length; i++) {
@@ -255,6 +154,7 @@
         clearInterval(timerId);
         timeLeft = 30;
         updateTimerUi();
+        ensureTimerSound();
         timerId = setInterval(function () {
           timeLeft--;
           if (timeLeft <= 0) {
@@ -272,88 +172,49 @@
       }
 
       function renderQuestion() {
+        locked = false;
         var q = QUESTIONS[idx];
-        stepLabel.textContent = "Pergunta " + (idx + 1) + " de " + QUESTIONS.length;
+        stepLabel.textContent = "PERGUNTA " + (idx + 1) + " DE " + QUESTIONS.length;
         questionTitle.textContent = q.label;
         optionsWrap.innerHTML = "";
         renderDots();
         startTimer();
 
         q.options.forEach(function (opt) {
-          var lbl = document.createElement("label");
-          lbl.className = "quiz-option";
-          var inp = document.createElement("input");
-          inp.type = "radio";
-          inp.name = q.id;
-          inp.value = opt;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-option";
+
+          var radio = document.createElement("span");
+          radio.className = "quiz-radio";
           var txt = document.createElement("span");
           txt.textContent = opt;
-          lbl.appendChild(inp);
-          lbl.appendChild(txt);
 
-          lbl.addEventListener("click", function () {
+          btn.appendChild(radio);
+          btn.appendChild(txt);
+
+          btn.addEventListener("click", function () {
+            if (locked) return;
+            locked = true;
             playClick();
+            ensureTimerSound();
             answers[q.id] = opt;
-            lbl.classList.add("selected");
+            btn.classList.add("selected");
             clearInterval(timerId);
             setTimeout(function () {
               if (idx < QUESTIONS.length - 1) {
                 idx++;
                 renderQuestion();
               } else {
-                try {
-                  sessionStorage.setItem("ravena_answers", JSON.stringify(answers));
-                } catch (e) {}
+                try { timerAudio.pause(); } catch (e) {}
+                try { sessionStorage.setItem("ravena_answers", JSON.stringify(answers)); } catch (e) {}
                 window.location.href = "chat/" + window.location.search;
               }
-            }, 260);
+            }, 240);
           });
-          optionsWrap.appendChild(lbl);
+          optionsWrap.appendChild(btn);
         });
       }
-
-      function showAnalysis() {
-        document.getElementById("stepQuiz").classList.add("hidden-step");
-        document.getElementById("stepAnalysis").classList.remove("hidden-step");
-        var bar = document.getElementById("analysisBar");
-        var steps = [
-          { id: "chk1", pct: 25, delay: 400 },
-          { id: "chk2", pct: 55, delay: 1100 },
-          { id: "chk3", pct: 80, delay: 1800 },
-          { id: "chk4", pct: 100, delay: 2500 }
-        ];
-        steps.forEach(function (s) {
-          setTimeout(function () {
-            bar.style.width = s.pct + "%";
-            document.getElementById(s.id).classList.add("done");
-          }, s.delay);
-        });
-        setTimeout(function () {
-          document.getElementById("stepAnalysis").classList.add("hidden-step");
-          document.getElementById("stepVerify").classList.remove("hidden-step");
-        }, 3200);
-      }
-
-      document.getElementById("verifyForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        var idVal = document.getElementById("ffIdInput").value.trim();
-        var err = document.getElementById("idError");
-        if (!/^\d{5,15}$/.test(idVal)) {
-          err.classList.remove("hidden-step");
-          return;
-        }
-        err.classList.add("hidden-step");
-        document.getElementById("confirmedId").textContent = idVal;
-        document.getElementById("stepVerify").classList.add("hidden-step");
-        document.getElementById("stepCheckout").classList.remove("hidden-step");
-      });
-
-      // Active users subtle variation
-      setInterval(function () {
-        var n = 108 + Math.floor(Math.random() * 24);
-        var el = document.getElementById("activeUsers");
-        if (el) el.textContent = n + " ";
-      }, 3500);
 
       renderQuestion();
     })();
