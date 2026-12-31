@@ -41,71 +41,96 @@
   <script>
     (function () {
       var CHECKOUT_URL = "https://pay.hotmart.com/H109313271W?checkoutMode=10";
+      var FAQ_ANSWERS = {
+        "Qual é a diferença entre Básico e Premium?": "O Básico dura 30 dias por R$ 37,90. O Premium é permanente por R$ 57,00, com acesso vitalício e todos os benefícios extras, sem renovação.",
+        "Como recebo os codiguins?": "Após a confirmação do pagamento, você recebe os codiguins diretamente no e-mail cadastrado. O prazo é de até 24h úteis.",
+        "Como recebo o banner e o avatar?": "O banner e avatar angelical são enviados pelo canal de suporte após a confirmação. Incluso apenas no plano Premium.",
+        "Quando recebo os benefícios?": "O acesso é liberado em até 24h após a confirmação do pagamento via Pix.",
+        "Como funciona o suporte?": "O suporte é feito via WhatsApp e Discord nos horários divulgados. Clientes Premium têm prioridade de atendimento.",
+        "Posso pedir reembolso?": "Reembolsos são analisados caso a caso. Entre em contato com o suporte em até 7 dias após a compra."
+      };
+
       var player = null;
       try {
         player = JSON.parse(sessionStorage.getItem("ravena_player") || "null");
       } catch (e) {}
 
-      // Populate identified player in urgency modal if present
-      var modal = document.querySelector('[role="dialog"][aria-labelledby="urgency-popup-title"]');
-      if (modal && player) {
-        var pTags = modal.querySelectorAll("p");
-        pTags.forEach(function (p) {
-          if (p.textContent.trim() === "Jogador" && player.nickname) {
-            p.textContent = player.nickname;
-          } else if (p.textContent.indexOf("ID:") === 0 && player.accountId) {
-            p.innerHTML = 'ID: <span style="color:rgba(255,255,255,0.85);font-weight:800">' + player.accountId + '</span>';
-          }
-        });
+      // 1. Insert player identity bar right below the "Escolha seu plano" header
+      var pageHeader = document.querySelector("main header");
+      if (pageHeader && !document.getElementById("checkoutPlayerBar")) {
+        var bar = document.createElement("div");
+        bar.id = "checkoutPlayerBar";
+        bar.style.cssText = "border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);padding:12px 16px;display:flex;align-items:center;gap:12px;";
+        var nick = (player && player.nickname) ? player.nickname : "Jogador";
+        var uid = (player && player.accountId) ? player.accountId : "—";
+        bar.innerHTML =
+          '<img src="../images/freefire-icon-DAvedHMh.png" alt="Free Fire" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;">' +
+          '<div style="min-width:0;">' +
+          '  <p style="margin:0 0 2px;font-size:14px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Usuário: ' + nick + '</p>' +
+          '  <p style="margin:0;font-size:12px;color:rgba(255,255,255,0.5);font-weight:600;">ID: ' + uid + '</p>' +
+          '</div>';
+        pageHeader.insertAdjacentElement("afterend", bar);
       }
 
-      // Urgency countdown + close button ("Sim, vou pagar agora!")
-      if (modal) {
-        var backdrop = modal.parentElement;
-        var closeBtn = modal.querySelector("button");
-        if (closeBtn) {
-          closeBtn.addEventListener("click", function () {
-            if (backdrop) backdrop.classList.add("hidden-el");
-          });
-        }
-        var timerEl = null;
-        modal.querySelectorAll("div").forEach(function (d) {
-          if (/^\d{2}:\d{2}$/.test(d.textContent.trim())) timerEl = d;
-        });
-        if (timerEl) {
-          var secs = 300;
-          setInterval(function () {
-            if (secs > 0) secs--;
-            var m = String(Math.floor(secs / 60)).padStart(2, "0");
-            var s = String(secs % 60).padStart(2, "0");
-            timerEl.textContent = m + ":" + s;
-            if (secs <= 60) timerEl.style.color = "#ef4444";
-          }, 1000);
-        }
-      }
-
-      // Wire plan buttons and checkout CTA buttons to Hotmart
+      // 2. Wire all buttons in <main>
       document.querySelectorAll("main button").forEach(function (btn) {
-        var txt = (btn.textContent || "").trim();
-        if (txt.indexOf("Escolher Básico") !== -1 || txt.indexOf("Escolher Pro") !== -1) {
+        var txt = (btn.textContent || "").replace(/\s+/g, " ").trim();
+
+        // Plan selection / Bottom quick plan buttons -> Hotmart checkout
+        if (
+          txt.indexOf("Escolher Básico") !== -1 ||
+          txt.indexOf("Escolher Pro") !== -1 ||
+          txt.indexOf("30 DIAS") !== -1 && txt.indexOf("37,90") !== -1 ||
+          txt.indexOf("PERMANENTE") !== -1 && txt.indexOf("57,00") !== -1
+        ) {
           btn.addEventListener("click", function () {
             window.location.href = CHECKOUT_URL;
           });
-        } else if (btn.getAttribute("aria-label") && btn.getAttribute("aria-label").indexOf("depoimento") !== -1) {
+          return;
+        }
+
+        // "Voltar ao início" -> scroll smoothly to top
+        if (txt === "Voltar ao início") {
+          btn.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          return;
+        }
+
+        // Testimonials carousel dots
+        var aria = btn.getAttribute("aria-label") || "";
+        if (aria.indexOf("depoimento") !== -1) {
           btn.addEventListener("click", function () {
             var track = document.querySelector(".social-track");
             if (!track) return;
-            var m = btn.getAttribute("aria-label").match(/(\d+)/);
+            var m = aria.match(/(\d+)/);
             var idx = m ? Math.max(0, parseInt(m[1], 10) - 1) : 0;
             track.scrollTo({ left: idx * 280, behavior: "smooth" });
           });
-        } else if (btn.querySelector("svg") && txt.length > 10 && txt.indexOf("Escolher") === -1) {
-          // FAQ toggle
+          return;
+        }
+
+        // FAQ accordion
+        if (FAQ_ANSWERS[txt]) {
           btn.addEventListener("click", function () {
-            var panel = btn.nextElementSibling;
-            if (panel) {
-              var isHidden = panel.style.display === "none" || getComputedStyle(panel).display === "none";
-              panel.style.display = isHidden ? "block" : "none";
+            var parent = btn.parentElement;
+            if (!parent) return;
+            var existing = parent.querySelector(".faq-answer-box");
+            var svg = btn.querySelector("svg");
+            if (existing) {
+              var open = existing.style.display !== "none";
+              existing.style.display = open ? "none" : "block";
+              if (svg) svg.style.transform = open ? "rotate(0deg)" : "rotate(180deg)";
+              return;
+            }
+            var ans = document.createElement("div");
+            ans.className = "faq-answer-box";
+            ans.style.cssText = "padding:0 18px 14px;font-size:13px;line-height:1.55;color:rgba(255,255,255,0.7);";
+            ans.textContent = FAQ_ANSWERS[txt];
+            parent.appendChild(ans);
+            if (svg) {
+              svg.style.transition = "transform 0.2s ease";
+              svg.style.transform = "rotate(180deg)";
             }
           });
         }
