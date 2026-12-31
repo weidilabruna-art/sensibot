@@ -29,7 +29,9 @@ export default async function handler(req, res) {
       ok: true,
       accountId: String(payload.data.id || uid),
       nickname: String(payload.data.username),
-      region: "Global / LATAM",
+      level: payload.data.level ? String(payload.data.level) : "1",
+      region: payload.data.region ? String(payload.data.region) : "BR",
+      likes: payload.data.likes ? String(payload.data.likes) : "N/A",
     });
   } catch (err) {
     return res.status(502).json({ ok: false, error: "upstream_error" });
