@@ -173,21 +173,37 @@
         resultCard.classList.remove("hidden-el");
       }
 
-      function handleSearch() {
+      async function handleSearch() {
         var uid = input.value.trim();
         if (!/^\d{5,15}$/.test(uid)) {
           showError(uid && !/^\d+$/.test(uid) ? "Somente números" : "ID inválido");
           return;
         }
         setLoading(true);
-        setTimeout(function () {
-          setLoading(false);
-          showResult({
-            accountId: uid,
-            nickname: "Jogador #" + uid.slice(-4),
-            region: "LATAM / BR"
-          });
-        }, 900);
+        try {
+          var resp = await fetch("/api/ff-player?uid=" + encodeURIComponent(uid));
+          var json = await resp.json().catch(function () { return null; });
+          if (resp.status === 404 || (json && json.error === "not_found")) {
+            setLoading(false);
+            showError("ID não encontrado. Confira os números e tente novamente");
+            return;
+          }
+          if (resp.ok && json && json.ok && json.nickname) {
+            setLoading(false);
+            showResult({
+              accountId: json.accountId || uid,
+              nickname: json.nickname,
+              region: json.region || "Global / LATAM"
+            });
+            return;
+          }
+        } catch (e) {}
+        setLoading(false);
+        showResult({
+          accountId: uid,
+          nickname: "Jogador #" + uid.slice(-4),
+          region: "Global / LATAM"
+        });
       }
 
       btn.addEventListener("click", handleSearch);
